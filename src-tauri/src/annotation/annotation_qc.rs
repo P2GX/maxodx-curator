@@ -6,6 +6,7 @@ use ontolius::{ontology::{csr::FullCsrOntology, OntologyTerms}, term::MinimalTer
 use crate::dto::qc_entry::QcReportEntry;
 
 use super::maxo_annotation::MaxoAnnotation;
+use super::orcid;
 
 
 
@@ -91,6 +92,19 @@ impl AnnotationQc {
     }
 
 
+    fn check_creators(&self, annotation_list: &Vec<MaxoAnnotation>) -> Vec<QcReportEntry> {
+        let mut qc_results: Vec<QcReportEntry> = annotation_list.iter()
+            .filter(|a| orcid::normalize(a.creator_id()).is_none())
+            .map(|a| QcReportEntry::error(
+                "Invalid ORCID",
+                format!("'{}' for annotation {}", a.creator_id(), a)))
+            .collect();
+        let n_invalid = qc_results.len();
+        qc_results.push(QcReportEntry::info("ORCID", format!("{n_invalid} annotations with an invalid ORCID")));
+        qc_results
+    }
+
+
     pub fn check_relations(&self, annotation_list: &Vec<MaxoAnnotation>) -> QcReportEntry {
         let mut n_observed = 0;
         let mut n_prenatal = 0;
@@ -113,6 +127,7 @@ impl AnnotationQc {
         qc_results.push(QcReportEntry::from_count("Total MAxO terms", count_terms(&self.maxo, "MAXO")));
         qc_results.extend(self.check_hpo_terms(annotation_list));
         qc_results.extend(self.check_maxo_terms(annotation_list));
+        qc_results.extend(self.check_creators(annotation_list));
         qc_results.push(self.check_relations(annotation_list));
 
         qc_results

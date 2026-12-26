@@ -7,6 +7,7 @@ use super::{annotation_qc::AnnotationQc, maxo_annotation_container::{HpoProgress
 use super::analysis::{self, Analysis};
 use super::coverage::{self, MaxoContext, MaxoCoverage};
 use super::ontology_update::{self, TermIndex, UpdateReport};
+use super::orcid;
 use super::review::{self, QueueKind, ReviewQueue};
 use crate::{annotation::maxo_annotation::MaxoAnnotation, dto::{qc_entry::QcReportEntry, status::StatusDto, term_dto::TermDto}, ontology::ontology_loader::{load_hpo_file, load_maxo_file}, settings::settings::Settings};
 
@@ -272,6 +273,12 @@ impl Maxolyzer {
         }
     }
 
+    /// The ORCID to record with a new or changed annotation
+    fn curator_orcid(&self) -> Result<String, String> {
+        orcid::curie(&self.get_orcid())
+            .ok_or_else(|| "Enter a valid ORCID before changing annotations".to_string())
+    }
+
     pub fn get_all_settings(&self) -> Result<HashMap<String, String>, String> {
         self.settings.get_all_settings()
     }
@@ -308,7 +315,9 @@ impl Maxolyzer {
     }
 
     pub fn save_biocurator_orcid(&mut self, orcid: String) -> Result<(), String> {
-        self.settings.save_biocurator_orcid(orcid)
+        let normalized = orcid::normalize(&orcid)
+            .ok_or_else(|| format!("{orcid} is not a valid ORCID, please check the digits"))?;
+        self.settings.save_biocurator_orcid(normalized)
     }
 
     pub fn submit_maxo_annotation(
@@ -322,7 +331,7 @@ impl Maxolyzer {
         let hpo_id = hpo_dto.primary_id().clone();
         let maxo_dto= TermDto::from_string(maxo_string)?;
         let maxo_relation = MaxoRelation::from_string(&relation)?;
-        let orcid = self.get_orcid();
+        let orcid = self.curator_orcid()?;
         let container = match &mut self.annotation_container {
             Some(container) => container,
             None => return Err("Annotations not initialized".to_string()),
@@ -338,7 +347,6 @@ impl Maxolyzer {
                 match hpo_clone.term_by_id(tid) {
                     Some(term) => {
                         hpo_dto_list.push(TermDto::new(tid, term.name()));
-                        println!("include_descendants {}", term.name());
                     },
                     None => return Err(format!("Could not retrieve Term for {tid}")),
                 }
@@ -400,7 +408,7 @@ impl Maxolyzer {
         include_descendants: bool,
     ) -> Result<usize, String> {
         let new_maxo = TermDto::from_string(new_maxo)?;
-        let orcid = self.get_orcid();
+        let orcid = self.curator_orcid()?;
         let mut hpo_ids = HashSet::from([annot.hpo_id().to_string()]);
         if include_descendants {
             let hpo = self.hpo.as_ref().ok_or("Load the HPO first")?;

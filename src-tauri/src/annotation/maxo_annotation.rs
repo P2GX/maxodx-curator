@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use crate::dto::term_dto::TermDto;
 
 use super::maxo_relation::MaxoRelation;
+use super::orcid;
 
 
 /// This structure represents one "diagnostic" annotation
@@ -51,7 +52,8 @@ impl MaxoAnnotation {
             relation: MaxoRelation::from_string(tokens[2])?,
             maxo_id: tokens[3].to_string(),
             maxo_label: tokens[4].to_string(),
-            creator_id: tokens[5].to_string(),
+            // an invalid value is kept as it is, so that QC can report it
+            creator_id: orcid::curie(tokens[5]).unwrap_or_else(|| tokens[5].to_string()),
         };
         Ok(s)
     }
