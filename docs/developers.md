@@ -70,21 +70,29 @@ Push the commit and the tag:
 git push --follow-tags
 ```
 
-GitHub Actions builds the installers and attaches them to a **draft** release. Check them, then
-publish the release on GitHub.
+GitHub Actions builds the installers and attaches them to a draft release, which it publishes
+once all three systems have been built. If one fails, the release stays a draft; choose
+**Re-run failed jobs** on the workflow run. The tag must match the version of the app.
 
-### Notarizing the macOS installer
+To build the installers without releasing them, open **Actions**, choose **Release**, then
+**Run workflow**. The installers are attached to the run.
 
-The workflow signs the macOS app only ad hoc. To spare users the warning, build the `.dmg` on a
-Mac with your Developer ID (`APPLE_SIGNING_IDENTITY` and the `APPLE_API_*` variables, see the
-[Tauri signing guide](https://v2.tauri.app/distribute/sign/macos/)), notarize it, and replace the
-file in the draft release:
+### Signing the macOS app
 
-```bash
-npm run tauri build
-xcrun notarytool submit <file>.dmg --key <key>.p8 --key-id <id> --issuer <issuer> --wait
-xcrun stapler staple <file>.dmg
-```
+Without the secrets below, the workflow signs the macOS app only ad hoc, and users have to
+[remove the download flag](installation.md#macos). To sign and notarize the app, set these
+repository secrets (**Settings**, **Secrets and variables**, **Actions**):
+
+| Secret | Value |
+|---|---|
+| `APPLE_CERTIFICATE` | the *Developer ID Application* certificate and key as `.p12`, base64 encoded |
+| `APPLE_CERTIFICATE_PASSWORD` | the password of the `.p12` file |
+| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: <name> (<team ID>)` |
+| `APPLE_ID` | the email address of the Apple developer account |
+| `APPLE_PASSWORD` | an app-specific password for that account |
+| `APPLE_TEAM_ID` | the team ID |
+
+See the [Tauri signing guide](https://v2.tauri.app/distribute/sign/macos/).
 
 ## Documentation
 
