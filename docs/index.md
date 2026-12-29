@@ -4,9 +4,11 @@ MaxoDx Curator is a desktop app for curating **diagnostic annotations** that lin
 [Human Phenotype Ontology](https://hpo.jax.org/) (HPO) to terms of the
 [Medical Action Ontology](https://github.com/monarch-initiative/MAxO) (MAxO).
 
-MaxoDx Curator is intended for internal use by the HPO/MAxO curation team but is provided here in case it may be useful for others.
+For more information about MAxO, see [Carmody LC, et al. (2023) The Medical Action Ontology: A tool for annotating and analyzing treatments and clinical management of human disease. _Med_ **4(12)**:913-927](https://pubmed.ncbi.nlm.nih.gov/37963467/).
 
-An annotation says that a phenotype can be observed with a medical action, for example that
+MaxoDx Curator is used by the HPO/MAxO curation team.
+
+An annotation denotes the fact that a phenotype can be observed with a medical action, for example that
 *Wet voice* is observable through *speech-language pathologist evaluation*. A phenotype can also
 be *prenatally* observable, for example through fetal ultrasonography.
 

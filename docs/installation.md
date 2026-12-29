@@ -15,13 +15,7 @@ On a Mac with an Intel processor, [build from source](developers.md).
 ## macOS
 
 Open the `.dmg` file and drag the app into the Applications folder.
-
-If the release is not notarized by Apple, macOS refuses to open the app and may say that it is
-damaged. Only if you downloaded it from the releases page above, remove the download flag:
-
-```bash
-xattr -cr /Applications/MaxoDxCurator.app
-```
+Upon first starting the app, you will be asked for confirmation.
 
 ## Windows
 
