@@ -332,6 +332,23 @@ export class AnnotComponent implements OnInit, OnDestroy {
     this.selectedHpoTerm.set(term);
   }
 
+  async clearSkipped() {
+    const confirmed = await ask(
+      "Clear all skipped terms? They will be offered again by 'Next unannotated'.",
+      { title: "Clear skipped terms", kind: "warning" }
+    );
+    if (!confirmed) return;
+    try {
+      await invoke<number>("clear_skipped_terms");
+      this.skipped.set(null);
+      await this.appStatus.updateAnnotationStats();
+      this.notificationService.showSuccess("Skipped terms cleared. Press Save to keep the change.");
+    } catch (error) {
+      this.notificationService.showError(`Could not clear the skipped terms: ${error}`);
+    }
+  }
+
+
    async generatePrompt(): Promise<void> {
     const hpoLabel = this.selectedHpoTerm();
     if (!hpoLabel) {

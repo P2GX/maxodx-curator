@@ -150,6 +150,13 @@ impl MaxoAnnotationContainer {
         self.omitted_map.insert(term.tid(), term.label());
     }
 
+    /// Forget every skipped term. Returns the number removed.
+    pub fn clear_omitted(&mut self) -> usize {
+        let n = self.omitted_map.len();
+        self.omitted_map.clear();
+        n
+    }
+
     /// Skipped terms that still have no annotation, as "id - label"
     pub fn get_skipped_terms(&self) -> Vec<String> {
         let annotated: HashSet<&str> = self.annotation_set.iter().map(|a| a.hpo_id()).collect();

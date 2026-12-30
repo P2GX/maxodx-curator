@@ -42,6 +42,9 @@
       <p class="helper-text">No skipped terms are waiting for an annotation.</p>
     } @else {
       <p class="helper-text">{{ terms.length }} skipped term(s) without an annotation. Click one to open it.</p>
+       <div class="button-row">
+        <button (click)="clearSkipped()" class="btn btn-danger-light">Clear all</button>
+      </div>
       <div class="button-row" style="flex-wrap: wrap; max-height: 12rem; overflow-y: auto">
         @for (term of terms; track term) {
           <button class="btn" (click)="openSkipped(term)">{{ term }}</button>

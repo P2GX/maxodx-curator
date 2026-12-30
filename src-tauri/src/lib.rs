@@ -45,6 +45,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             apply_ontology_updates,
             check_ontology_updates,
+            clear_skipped_terms,
             delete_annotations_of_term,
             do_annotation_qc,
             get_all_settings,
@@ -465,6 +466,11 @@ fn get_hpo_progress(singleton: State<'_, Arc<Mutex<Maxolyzer>>>) -> Option<HpoPr
 #[tauri::command]
 fn get_skipped_terms(singleton: State<'_, Arc<Mutex<Maxolyzer>>>) -> Vec<String> {
     singleton.lock().unwrap().get_skipped_terms()
+}
+
+#[tauri::command]
+fn clear_skipped_terms(singleton: State<'_, Arc<Mutex<Maxolyzer>>>) -> Result<usize, String> {
+    singleton.lock().unwrap().clear_skipped_terms()
 }
 
 #[tauri::command]

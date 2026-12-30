@@ -438,6 +438,15 @@ impl Maxolyzer {
             .unwrap_or_default()
     }
 
+    pub fn clear_skipped_terms(&mut self) -> Result<usize, String> {
+        let container = self.annotation_container.as_mut().ok_or("Load the annotations first")?;
+        let n = container.clear_omitted();
+        if n > 0 {
+            self.unsaved_changes = true;
+        }
+        Ok(n)
+    }
+
     pub fn analyze_annotations(&self) -> Result<Analysis, String> {
         let hpo = self.hpo.as_ref().ok_or("Load the HPO first")?;
         let container = self.annotation_container.as_ref().ok_or("Load the annotations first")?;
