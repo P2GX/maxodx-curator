@@ -40,3 +40,7 @@ svg { display: block; width: 100%; }
 .vbar { width: min(60px, 80%); min-height: 2px; background: $series; border-radius: 4px 4px 0 0; }
 .axis { align-self: stretch; text-align: center; border-top: 1px solid var(--border); padding-top: 4px; }
 .scroll { max-height: 20rem; overflow-y: auto; }
+
+.data-table .num { text-align: right; width: 7rem; }
+.expandable { cursor: pointer; }
+.twisty { display: inline-block; width: 1em; color: var(--text-muted); }

@@ -450,7 +450,8 @@ impl Maxolyzer {
     pub fn analyze_annotations(&self) -> Result<Analysis, String> {
         let hpo = self.hpo.as_ref().ok_or("Load the HPO first")?;
         let container = self.annotation_container.as_ref().ok_or("Load the annotations first")?;
-        Ok(analysis::analyze(&container.get_sorted_annotations(), hpo))
+        let maxo = self.maxo.as_ref().ok_or("Load MAxO first")?;
+        Ok(analysis::analyze(&container.get_sorted_annotations(), hpo, maxo))
     }
 
     pub fn maxo_coverage(&self) -> Result<Vec<MaxoCoverage>, String> {

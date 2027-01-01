@@ -61,6 +61,35 @@
     </svg>
   </section>
 
+    <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Annotations per category of diagnostic procedure</h2>
+      <button class="btn" (click)="copyCategories()">Copy table</button>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Category</th><th class="num">Annotations</th><th class="num">% of all</th>
+          <th class="num">HPO terms</th><th class="num">MAxO terms</th></tr>
+      </thead>
+      <tbody>
+        @for (row of categoryRows(); track row.key) {
+          <tr [title]="row.node.id" [class.expandable]="row.node.children.length" (click)="toggle(row)">
+            <td [style.padding-left.rem]="0.5 + 1.25 * row.depth">
+              <span class="twisty">{{ row.node.children.length ? (row.open ? '▾' : '▸') : '' }}</span>
+              {{ row.node.label }}
+            </td>
+            <td class="num">{{ row.node.annotations | number }}</td>
+            <td class="num">{{ share(row.node.annotations) | number: '1.1-1' }}</td>
+            <td class="num">{{ row.node.hpoTerms | number }}</td>
+            <td class="num">{{ row.node.maxoTerms | number }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="helper-text">Click a category to see its subcategories. A procedure with several parents counts in each,
+      so the rows add up to more than {{ d.nAnnotations | number }}.</p>
+  </section>
+
   <section class="card">
     <div class="card-header">
       <h2 class="card-title">Annotations per organ system</h2>

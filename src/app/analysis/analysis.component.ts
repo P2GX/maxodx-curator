@@ -7,6 +7,13 @@ import { Figure, Shape, textWidth, toPdf, toPng } from './chart-export';
 
 interface TermCount { id: string; label: string; count: number; }
 interface SystemCount { id: string; label: string; annotations: number; annotatedTerms: number; totalTerms: number; }
+
+interface Category {
+  id: string; label: string; annotations: number; hpoTerms: number; maxoTerms: number; children: Category[];
+}
+/* A visible line of the category table; the key is the path to it, as a term can have several parents */
+interface CategoryRow { key: string; depth: number; node: Category; open: boolean; }
+
 interface Analysis {
   nAnnotations: number;
   nHpoTerms: number;
@@ -14,6 +21,7 @@ interface Analysis {
   bySystem: SystemCount[];
   maxoPerHpo: number[];
   mostAnnotatedHpo: TermCount[];
+  byCategory: Category[];
 }
 
 /* Geometry of the ranked MAxO chart, in SVG units */
@@ -60,6 +68,7 @@ export class AnalysisComponent implements OnInit {
   problem = signal('');
   topOnly = signal(false);
   hovered = signal<number | null>(null);
+  expanded = signal<ReadonlySet<string>>(new Set<string>());
 
   readonly left = LEFT;
   readonly right = RIGHT;
@@ -99,6 +108,20 @@ export class AnalysisComponent implements OnInit {
   hoveredBar = computed(() => {
     const i = this.hovered();
     return i === null ? null : this.maxoBars()[i] ?? null;
+  });
+
+    categoryRows = computed(() => {
+    const rows: CategoryRow[] = [];
+    const add = (nodes: Category[], depth: number, path: string) => {
+      for (const node of nodes) {
+        const key = `${path}/${node.id}:${node.label}`;
+        const open = this.expanded().has(key);
+        rows.push({ key, depth, node, open });
+        if (open) add(node.children, depth + 1, key);
+      }
+    };
+    add(this.data()?.byCategory ?? [], 0, '');
+    return rows;
   });
 
   systemMax = computed(() => Math.max(1, ...(this.data()?.bySystem ?? []).map(s => s.annotations)));
@@ -223,6 +246,26 @@ export class AnalysisComponent implements OnInit {
   copySystems() {
     this.copyTable(['hpo_id', 'organ_system', 'annotations', 'annotated_terms', 'total_terms'],
       this.data()!.bySystem.map(s => [s.id, s.label, s.annotations, s.annotatedTerms, s.totalTerms]));
+  }
+
+    toggle(row: CategoryRow) {
+    if (!row.node.children.length) return;
+    const next = new Set(this.expanded());
+    if (!next.delete(row.key)) next.add(row.key);
+    this.expanded.set(next);
+  }
+
+  /* Share of all annotations, in percent */
+  share(annotations: number) {
+    return 100 * annotations / (this.data()?.nAnnotations || 1);
+  }
+
+  /* Copies the rows that are shown, indented like the table */
+  copyCategories() {
+    this.copyTable(['category', 'maxo_id', 'annotations', 'percent', 'hpo_terms', 'maxo_terms'],
+      this.categoryRows().map(({ depth, node }) => [
+        '  '.repeat(depth) + node.label, node.id, node.annotations,
+        this.share(node.annotations).toFixed(1), node.hpoTerms, node.maxoTerms]));
   }
 
   copyMostAnnotated() {
